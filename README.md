@@ -1,24 +1,15 @@
 # mcp-greeter
 
-A tiny example MCP (Model Context Protocol) server written in Go that exposes a single tool, `greet`, which generates short personalized greeting messages.
-
-This repository demonstrates a minimal MCP tool implementation using the `github.com/modelcontextprotocol/go-sdk/mcp` SDK.
+A small example MCP (Model Context Protocol) server in Go. It has one tool, `greet`, and one prompt, and uses the official Go SDK, `github.com/modelcontextprotocol/go-sdk`.
 
 ## What it does
 
-- Provides a `greet` tool which accepts a JSON input `{ "name": "..." }` and returns a greeting string.
-- Provides a prompt resource `greeting_prompt` that describes how to use the `greet` tool.
-
-The handler in `main.go` currently returns greetings using the form `Ćao <name>`.
-
-## Files of interest
-
-- `main.go` – server implementation and handlers (tool + prompt resource).
-- `go.mod`, `go.sum` – Go module files.
+- The `greet` tool accepts `{ "name": "..." }` and returns the greeting `Ćao <name>`.
+- The `greeting_prompt` prompt tells the model how to call the `greet` tool. It has one required argument, `name`.
 
 ## Requirements
 
-- Go 1.20+ (or compatible)
+- Go 1.25.1 or later
 
 ## Build
 
@@ -28,50 +19,37 @@ From the repository root:
 go build -o mcp-greeter main.go
 ```
 
-This produces a single executable named `mcp-greeter`.
-
 ## Run
 
-The MCP server implemented here communicates over stdin/stdout (a common pattern for MCP-style tool processes). Run the server:
+The server communicates over stdin/stdout, so an MCP client normally starts it. You can also start it yourself:
 
 ```bash
 ./mcp-greeter
 ```
 
-You should see logs indicating the server is ready and which tools/prompts are available.
+It logs that it is ready and lists its tools and prompts.
 
-## Example: greet tool input / output
+## Example
 
-The `greet` tool accepts an `Input` JSON object with a single field `name` and returns an `Output` object with a `greeting` field.
+Input of the `greet` tool:
 
-Example request (conceptual):
+```json
+{ "name": "Stas" }
+```
 
-{
-  "tool": "greet",
-  "input": { "name": "Stas" }
-}
+Output:
 
-Example response (from the tool handler):
+```json
+{ "greeting": "Ćao Stas" }
+```
 
-{
-  "greeting": "Ćao Stas"
-}
-
-Note: The exact transport envelope depends on the MCP client you use. This repository implements the server side; use an MCP-capable client (or a test harness) to send properly framed MCP messages over stdin/stdout.
+These are the tool arguments and result only. The MCP client adds the protocol messages around them.
 
 ## Customize
 
 - To change the greeting text or locale, edit the `SayHi` function in `main.go`.
 - To add more tools, follow the pattern used for `greet` and register them with `mcp.AddTool`.
 
-## Tests
-
-This repo doesn't include unit tests. For small changes, add table-driven tests for tool handlers in a `_test.go` file and run `go test ./...`.
-
-## Contributing
-
-Contributions are welcome. Open an issue or a pull request with a short description of the change.
-
 ## License
 
-The project includes a `LICENSE` file in the repository root. Follow the terms specified there.
+Apache License 2.0. See [LICENSE](LICENSE).
